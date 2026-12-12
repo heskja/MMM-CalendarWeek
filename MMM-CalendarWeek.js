@@ -42,7 +42,7 @@ Module.register("MMM-CalendarWeek", {
 		calendars: [
 			{
 				symbol: "calendar",
-				url: "http://www.calendarlabs.com/templates/ical/US-Holidays.ics",
+				url: "https://ics.calendarlabs.com/76/cc455263/US_Holidays.ics",
 			},
 		],
 		titleReplace: {
@@ -134,14 +134,14 @@ Module.register("MMM-CalendarWeek", {
 	// Override dom generator.
 	getDom: function () {
 
-		var upcommingDays = {}
+		var upcomingDays = {}
 
 		var day = moment()
 		var endOfCalendarWeek = day.clone().add(this.config.maximumNumberOfDays, 'days');
 
 		while (day < endOfCalendarWeek) {
-			upcommingDays[day] = [];
-			day = day.clone().add(1, 'day');
+			upcomingDays[day.valueOf()] = []; // key is int milliseconds
+			day.add(1, 'day');
 		}
 
 		var events = this.createEventList();
@@ -162,7 +162,8 @@ Module.register("MMM-CalendarWeek", {
 			var endMoment = moment(event.endDate, "x");
 			var startMoment = moment(event.startDate, "x");
 
-			for (day in upcommingDays) {
+			for (ms in upcomingDays) {
+				day = moment(ms, 'x');
 
 				//Processing for multi day events
 				if (this.isMultiDayEvent(event)){
@@ -171,7 +172,7 @@ Module.register("MMM-CalendarWeek", {
 						//If it starts at 00:00 and does not end this day, its a full day event and should
 						//be displayed without start time
 						if (startMoment.hours() == 0 && startMoment.minutes() == 0){
-							upcommingDays[day].push({
+							upcomingDays[ms].push({
 								description: event.description,
 								fullDayEvent: true,
 								geo: event.geo,
@@ -182,7 +183,7 @@ Module.register("MMM-CalendarWeek", {
 							});
 						} else {
 							//Set end date like end of the day to fully support "showEndDate"-option
-							upcommingDays[day].push({
+							upcomingDays[ms].push({
 								description: event.description,
 								fullDayEvent: event.fullDayEvent,
 								geo: event.geo,
@@ -195,8 +196,8 @@ Module.register("MMM-CalendarWeek", {
 							});
 						}
 					//Multiday, day is within start and end
-					} else if (moment(day).isBetween(startMoment, endMoment)) {
-						upcommingDays[day].push({
+					} else if (day.isBetween(startMoment, endMoment)) {
+						upcomingDays[ms].push({
 							description: event.description,
 							fullDayEvent: true,
 							geo: event.geo,
@@ -211,7 +212,7 @@ Module.register("MMM-CalendarWeek", {
 						//not be displayed
 						//Set start Day to midnight at start of this day
 						if ( !(endMoment.hours() == 0 && endMoment.minutes() == 0)) {
-							upcommingDays[day].push({
+							upcomingDays[ms].push({
 								description: event.description,
 								fullDayEvent: !this.config.showEndDate,
 								endDate: event.endDate,
@@ -227,10 +228,10 @@ Module.register("MMM-CalendarWeek", {
 				}
 				//Single day events
 				else if (startMoment.isSame(day, 'day')){
-					upcommingDays[day].push(event);
+					upcomingDays[ms].push(event);
 				}
-				else if (event.fullDayEvent && moment(day).isBetween(startMoment, endMoment)){
-					upcommingDays[day].push(event);
+				else if (event.fullDayEvent && day.isBetween(startMoment, endMoment)){
+					upcomingDays[ms].push(event);
 				}
 
 			}
@@ -241,9 +242,10 @@ Module.register("MMM-CalendarWeek", {
 		var row = document.createElement("tr");
 
 		/* Generate the view */
-		for (day in upcommingDays) {
+		for (ms in upcomingDays) {
 
-			events = upcommingDays[day];
+			events = upcomingDays[ms];
+			day = moment(ms, 'x');
 
 			/* Skip processing if we have no events and want to hide empty days */
 			if (events.length < 1 && this.config.hideEmptyDays){
@@ -254,7 +256,7 @@ Module.register("MMM-CalendarWeek", {
 
 			col.className = "normal col";
 
-			var dateAsString = moment(moment(day), "x").format(this.config.dateFormat);
+			var dateAsString = day.format(this.config.dateFormat);
 
 			if(this.config.timeFormat === "dateheaders"){
 				if(lastSeenDate !== dateAsString){
@@ -812,7 +814,7 @@ Module.register("MMM-CalendarWeek", {
 		for (var url in this.calendarData) {
 			var calendar = this.calendarData[url];
 			for (var e in calendar) {
-				var event = cloneObject(calendar[e]);
+				var event = structuredClone(calendar[e]);
 				event.symbol = this.symbolsForUrl(url);
 				event.color = this.colorForUrl(url);
 				delete event.url;
