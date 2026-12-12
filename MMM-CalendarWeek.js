@@ -140,8 +140,8 @@ Module.register("MMM-CalendarWeek", {
 		var endOfCalendarWeek = day.clone().add(this.config.maximumNumberOfDays, 'days');
 
 		while (day < endOfCalendarWeek) {
-			upcommingDays[day] = [];
-			day = day.clone().add(1, 'day');
+			upcommingDays[day.valueOf()] = []; // key is int milliseconds
+			day.add(1, 'day');
 		}
 
 		var events = this.createEventList();
@@ -162,7 +162,8 @@ Module.register("MMM-CalendarWeek", {
 			var endMoment = moment(event.endDate, "x");
 			var startMoment = moment(event.startDate, "x");
 
-			for (day in upcommingDays) {
+			for (ms in upcommingDays) {
+				day = moment(ms, 'x');
 
 				//Processing for multi day events
 				if (this.isMultiDayEvent(event)){
@@ -171,7 +172,7 @@ Module.register("MMM-CalendarWeek", {
 						//If it starts at 00:00 and does not end this day, its a full day event and should
 						//be displayed without start time
 						if (startMoment.hours() == 0 && startMoment.minutes() == 0){
-							upcommingDays[day].push({
+							upcommingDays[ms].push({
 								description: event.description,
 								fullDayEvent: true,
 								geo: event.geo,
@@ -182,7 +183,7 @@ Module.register("MMM-CalendarWeek", {
 							});
 						} else {
 							//Set end date like end of the day to fully support "showEndDate"-option
-							upcommingDays[day].push({
+							upcommingDays[ms].push({
 								description: event.description,
 								fullDayEvent: event.fullDayEvent,
 								geo: event.geo,
@@ -195,8 +196,8 @@ Module.register("MMM-CalendarWeek", {
 							});
 						}
 					//Multiday, day is within start and end
-					} else if (moment(day).isBetween(startMoment, endMoment)) {
-						upcommingDays[day].push({
+					} else if (day.isBetween(startMoment, endMoment)) {
+						upcommingDays[ms].push({
 							description: event.description,
 							fullDayEvent: true,
 							geo: event.geo,
@@ -211,7 +212,7 @@ Module.register("MMM-CalendarWeek", {
 						//not be displayed
 						//Set start Day to midnight at start of this day
 						if ( !(endMoment.hours() == 0 && endMoment.minutes() == 0)) {
-							upcommingDays[day].push({
+							upcommingDays[ms].push({
 								description: event.description,
 								fullDayEvent: !this.config.showEndDate,
 								endDate: event.endDate,
@@ -227,10 +228,10 @@ Module.register("MMM-CalendarWeek", {
 				}
 				//Single day events
 				else if (startMoment.isSame(day, 'day')){
-					upcommingDays[day].push(event);
+					upcommingDays[ms].push(event);
 				}
-				else if (event.fullDayEvent && moment(day).isBetween(startMoment, endMoment)){
-					upcommingDays[day].push(event);
+				else if (event.fullDayEvent && day.isBetween(startMoment, endMoment)){
+					upcommingDays[ms].push(event);
 				}
 
 			}
@@ -241,9 +242,10 @@ Module.register("MMM-CalendarWeek", {
 		var row = document.createElement("tr");
 
 		/* Generate the view */
-		for (day in upcommingDays) {
-
-			events = upcommingDays[day];
+		for (ms in upcommingDays) {
+				
+			events = upcommingDays[ms];
+			day = moment(ms, 'x');
 
 			/* Skip processing if we have no events and want to hide empty days */
 			if (events.length < 1 && this.config.hideEmptyDays){
@@ -254,7 +256,7 @@ Module.register("MMM-CalendarWeek", {
 
 			col.className = "normal col";
 
-			var dateAsString = moment(moment(day), "x").format(this.config.dateFormat);
+			var dateAsString = day.format(this.config.dateFormat);
 
 			if(this.config.timeFormat === "dateheaders"){
 				if(lastSeenDate !== dateAsString){
