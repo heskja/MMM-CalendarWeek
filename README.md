@@ -109,3 +109,50 @@ config: {
 | `user`                | The username for HTTP authentication.
 | `pass`                | The password for HTTP authentication. (If you use Bearer authentication, this should be your BearerToken.)
 | `method`              | Which authentication method should be used. HTTP Basic, Digest and Bearer authentication methods are supported. Basic authentication is used by default if this option is omitted. **Possible values:** `digest`, `basic`, `bearer` **Default value:** `basic`
+
+## Development
+
+* [Fork the repo](https://github.com/heskja/MMM-CalendarWeek/fork).
+* Clone your fork: `git clone git@github.com:YOUR_GITHUB_USER/MMM-CalendarWeek.git`
+* `cd MMM-CalendarWeek`
+* `npm install`
+* Make your code changes.
+* Test your changes:
+  * Install a separate copy of MagicMirror somewhere _else_.
+  * `cd ..`
+  * `git clone https://github.com/MagicMirrorOrg/MagicMirror.git`
+  * `cd MagicMirror`
+  * `node --run install-mm` install
+  * Symlink your module into the MagicMirror's `modules/` folder: `ln -s "$PWD/../MMM-CalendarWeek/" modules/`
+  * Set up a minimal config:
+	```shell
+	cat <<'EOD' > config/config.js
+	const config = {
+		useHttps: false,
+		logLevel: ["INFO", "LOG", "WARN", "ERROR", "DEBUG"],
+		modules: [
+			{
+				module: "MMM-CalendarWeek",
+				position: "middle_center",
+				config: {
+					calendars: [
+						// This calendar guarantees an event every day.
+						{ url: "https://www.webcal.guru/en-US/download_calendar?calendar_instance_id=30326" },
+					],
+				},
+			},
+		]
+	};
+	if (typeof module !== "undefined") { module.exports = config; }
+
+	EOD
+	```
+  * Make sure MM doesn't complain about a lack of stylesheet: `touch config/custom.css`
+  * Run MM: `npm run start:dev`
+  * Review your changes.
+* Commit to a new git branch.
+* Push your branch to a fork.
+* Open a [pull request](https://github.com/heskja/MMM-CalendarWeek/compare).
+
+
+TODO: Remove /vendor folder and swap package.json deps over to just `ical` since that will resolve ALL of the dependency weirdness.
