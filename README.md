@@ -9,8 +9,9 @@ Note that calendars may not contain any entry before 1st January 1970, otherwise
 
 1. Navigate to the `MagicMirror/modules` directory.
 2. Execute `git clone https://github.com/heskja/MMM-CalendarWeek`
-3. Configure the module as per below
-4. Restart MagicMirror
+3. Install dependencies `cd MMM-CalendarWeek && npm install`
+4. Configure the module as per below
+5. Restart MagicMirror
 
 ## Using the module
 

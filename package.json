@@ -1,0 +1,34 @@
+{
+  "name": "mmm-calendarweek",
+  "version": "1.0.0",
+  "description": "This calendar module for [Magic Mirror²](https://github.com/MichMich/MagicMirror) is functionally the same as the default calendar app, however its presentation is different as it uses week view.",
+  "keywords": [
+    "MagicMirror",
+    "MM",
+    "calendar",
+    "weekly",
+    "ical",
+    "ics"
+  ],
+  "homepage": "https://github.com/heskja/MMM-CalendarWeek#readme",
+  "bugs": {
+    "url": "https://github.com/heskja/MMM-CalendarWeek/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/heskja/MMM-CalendarWeek.git"
+  },
+  "license": "MIT",
+  "author": "https://github.com/heskja",
+  "type": "commonjs",
+  "main": "MMM-CalendarWeek.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "ical": "^0.8.0",
+    "moment": "^2.31.0",
+    "request": "^2.88.2",
+    "valid-url": "^1.0.9"
+  }
+}

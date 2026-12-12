@@ -5,8 +5,9 @@
  * MIT Licensed.
  */
 
-var ical = require("./vendor/ical.js");
+var ical = require("ical");
 var moment = require("moment");
+var request = require("request");
 
 var CalendarFetcher = function(url, reloadInterval, excludedEvents, maximumEntries, maximumNumberOfDays, auth, includePastEvents) {
 	var self = this;
@@ -53,7 +54,19 @@ var CalendarFetcher = function(url, reloadInterval, excludedEvents, maximumEntri
 			}
 		}
 
-		ical.fromURL(url, opts, function(err, data) {
+		// Shim from https://github.com/peterbraden/ical.js/blob/585ca8b73b34b90c7174de9efd8c57a42002f106/node-ical.js#L5-L13
+		// Could be cleaned up/modernized.
+		fromURL = function(url, opts, cb){
+			if (!cb)
+				return;
+			request(url, opts, function(err, r, data){
+				if (err)
+				return cb(err, null);
+				cb(undefined, ical.parseICS(data));
+			})
+		}
+
+		fromURL(url, opts, function(err, data) {
 			if (err) {
 				fetchFailedCallback(self, err);
 				scheduleTimer();
