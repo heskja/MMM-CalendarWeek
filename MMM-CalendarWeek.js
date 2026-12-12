@@ -42,7 +42,7 @@ Module.register("MMM-CalendarWeek", {
 		calendars: [
 			{
 				symbol: "calendar",
-				url: "http://www.calendarlabs.com/templates/ical/US-Holidays.ics",
+				url: "https://ics.calendarlabs.com/76/cc455263/US_Holidays.ics",
 			},
 		],
 		titleReplace: {
